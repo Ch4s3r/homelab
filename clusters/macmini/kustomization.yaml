@@ -11,3 +11,4 @@ resources:
   - tailscale.yaml
   - cloudnative-pg.yaml
   - immich.yaml
+  - ethereum.yaml

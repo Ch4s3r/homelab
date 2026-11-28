@@ -53,14 +53,9 @@ The charts' `p2pNodePort` option exposes only the P2P ports as a `NodePort` Serv
 
 `end0` is a trusted interface in the NixOS firewall, so the ports are open on the LAN. For inbound peers, forward both ports (TCP and UDP) on the router to the Mac Mini. Reth announces its public IP with `--nat=publicip`; Lighthouse learns its public IP from its peers (ENR auto-update), because the node has no Kubernetes `ExternalIP` for the charts to announce. Without the router forwarding both clients still sync, with outbound peers only.
 
-### Enabling
+### Deployment
 
-`clusters/macmini/ethereum.yaml` is ready but not listed, so nothing is deployed. It depends on the `openebs-lvm-classes` Kustomization, which provides `openebs-bulk`. To deploy, add it to `clusters/macmini/kustomization.yaml`:
-
-```yaml
-resources:
-  - ethereum.yaml
-```
+`clusters/macmini/ethereum.yaml` deploys the app with Flux once the `openebs-lvm-classes` Kustomization (which provides `openebs-bulk`) is ready.
 
 ### Mainnet
 
