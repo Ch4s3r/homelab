@@ -24,6 +24,8 @@
         "root"
         "@wheel"
       ];
+      cores = 4;
+      max-jobs = 2;
     };
     gc = {
       automatic = true;
