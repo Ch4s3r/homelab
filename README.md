@@ -28,6 +28,47 @@ Secrets are encrypted with [sops](https://github.com/getsops/sops) + [age](https
 nix shell nixpkgs#sops --command sops apps/<app>/secret.sops.yaml
 ```
 
+## Ethereum (Hoodi)
+
+`apps/ethereum/` runs an Ethereum node on the [Hoodi](https://github.com/eth-clients/hoodi) testnet with the [ethpandaops Helm charts](https://github.com/ethpandaops/ethereum-helm-charts):
+
+| Release | Role | Chart | Storage (`openebs-bulk`) | Memory request / limit | CPU request / limit |
+| --- | --- | --- | --- | --- | --- |
+| `reth` | Execution client, full node (`--chain=hoodi --full`) | `reth` | 300Gi | 3Gi / 6Gi | 1 / 4 |
+| `lighthouse` | Consensus client (beacon node, `--network=hoodi`) | `lighthouse` | 150Gi | 2Gi / 4Gi | 0.5 / 3 |
+
+- Lighthouse checkpoint-syncs from `https://checkpoint-sync.hoodi.ethpandaops.io` and talks to Reth's Engine API at `http://reth:8551`.
+- Both clients read the shared Engine API JWT from the `ethereum-jwt` Secret (`apps/ethereum/secret.sops.yaml`, key `jwt.hex`) through the charts' `existingJwtSecret` value.
+- The volumes use the `openebs-bulk` StorageClass: not mirrored and not backed up. A lost volume only means a resync.
+- Reth's JSON-RPC (`8545` HTTP, `8546` WS) and Engine API (`8551`) and Lighthouse's beacon API (`5052`) are `ClusterIP` only, for example `http://reth.ethereum.svc:8545` from inside the cluster. There is no ingress.
+
+### Peer-to-peer ports
+
+The charts' `p2pNodePort` option exposes only the P2P ports as a `NodePort` Service (`externalTrafficPolicy: Local`), with the NodePort equal to the port the client listens on:
+
+| Client | Port (TCP + UDP) |
+| --- | --- |
+| Reth | 30303 |
+| Lighthouse | 30304 (QUIC disabled) |
+
+`end0` is a trusted interface in the NixOS firewall, so the ports are open on the LAN. For inbound peers, forward both ports (TCP and UDP) on the router to the Mac Mini. Reth announces its public IP with `--nat=publicip`; Lighthouse learns its public IP from its peers (ENR auto-update), because the node has no Kubernetes `ExternalIP` for the charts to announce. Without the router forwarding both clients still sync, with outbound peers only.
+
+### Enabling
+
+`clusters/macmini/ethereum.yaml` is ready but not listed, so nothing is deployed. It depends on the `openebs-lvm-classes` Kustomization, which provides `openebs-bulk`. To deploy, add it to `clusters/macmini/kustomization.yaml`:
+
+```yaml
+resources:
+  - ethereum.yaml
+```
+
+### Mainnet
+
+Switching to mainnet means `--chain=mainnet` / `--network=mainnet` and a mainnet checkpoint URL, plus:
+
+- Disk: a Reth full node needs about 1.2–1.5 TB and Lighthouse about 200–300 GB, growing over time, so plan 1.5–2 TB on fast SSD storage.
+- Memory: plan for about 16 GB for both clients (Reth 8–12Gi, Lighthouse 4–6Gi), more than this node has free next to the other apps.
+
 ## Tailscale ACL — Funnel setup
 
 To allow Tailscale Funnel on an ingress (`tailscale.com/funnel: "true"`), the `funnel` attribute must be granted to the tag used by the Tailscale Kubernetes Operator proxies (`tag:k8s` by default) at https://login.tailscale.com/admin/acls:
