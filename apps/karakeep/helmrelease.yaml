@@ -15,7 +15,7 @@ spec:
     applicationHost: karakeep
     controllers:
       karakeep:
-        replicas: 0
+        replicas: 1
         statefulset:
           volumeClaimTemplates:
             - name: data
