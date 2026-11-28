@@ -2,8 +2,11 @@
   description = "NixOS configuration for the homelab Mac Mini";
 
   inputs = {
-    nixos-apple-silicon.url = "github:nix-community/nixos-apple-silicon/release-2026-07-30";
-    nixpkgs.follows = "nixos-apple-silicon/nixpkgs";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixos-apple-silicon = {
+      url = "github:nix-community/nixos-apple-silicon";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
