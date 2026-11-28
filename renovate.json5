@@ -25,17 +25,6 @@
       "/-values\\.ya?ml$/"
     ]
   },
-  "packageRules": [
-    {
-      "description": "NixOS host: nixpkgs and nixos-apple-silicon both change the locally compiled Asahi kernel (30-60 min), so update them together once a month; merging does not deploy, the host is rebuilt separately",
-      "matchManagers": ["nix"],
-      "matchFileNames": ["nixos/flake.nix"],
-      "matchDepNames": ["nixpkgs", "nixos-apple-silicon"],
-      "groupName": "nixos host kernel inputs",
-      "schedule": ["* 0-5 1 * *"],
-      "automerge": true
-    }
-  ],
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "customManagers": [
