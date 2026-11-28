@@ -7,6 +7,8 @@ spec:
   interval: 10m
   path: ./apps/home-assistant
   prune: true
+  dependsOn:
+    - name: openebs-lvm-classes
   sourceRef:
     kind: GitRepository
     name: flux-system

@@ -9,6 +9,7 @@ spec:
   prune: true
   dependsOn:
     - name: cloudnative-pg
+    - name: openebs-lvm-classes
   sourceRef:
     kind: GitRepository
     name: flux-system

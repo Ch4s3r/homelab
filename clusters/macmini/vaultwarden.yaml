@@ -8,7 +8,11 @@ spec:
   path: ./apps/vaultwarden
   prune: true
   dependsOn:
-    - name: global
+    - name: openebs-lvm-classes
   sourceRef:
     kind: GitRepository
     name: flux-system
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age

@@ -4,6 +4,7 @@
     enable = true;
     package = pkgs.k3s_1_36;
     role = "server";
+    extraFlags = [ "--disable local-storage" ];
   };
 
   boot.kernel.sysctl = {
