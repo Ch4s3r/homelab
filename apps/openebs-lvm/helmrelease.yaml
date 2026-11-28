@@ -18,3 +18,4 @@ spec:
   values:
     analytics:
       enabled: false
+    storageCapacity: false
