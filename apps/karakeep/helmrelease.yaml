@@ -38,7 +38,7 @@ spec:
               pullPolicy: IfNotPresent
     meilisearch:
       persistence:
-        storageClass: openebs-bulk
+        storageClass: openebs-mirror
     ingress:
       karakeep:
         className: tailscale
