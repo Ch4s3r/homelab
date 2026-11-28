@@ -3,11 +3,5 @@ kind: Kustomization
 resources:
   - openebs-lvm.yaml
   - openebs-lvm-classes.yaml
-  - vaultwarden.yaml
-  - home-assistant.yaml
-  - matter-server.yaml
-  - otbr.yaml
-  - karakeep.yaml
   - tailscale.yaml
   - cloudnative-pg.yaml
-  - immich.yaml
