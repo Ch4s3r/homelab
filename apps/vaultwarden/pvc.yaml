@@ -8,4 +8,4 @@ spec:
   storageClassName: openebs-mirror
   resources:
     requests:
-      storage: 128Mi
+      storage: 1Gi
