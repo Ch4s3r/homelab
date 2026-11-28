@@ -17,10 +17,15 @@ partition_disk() {
   local sectors half
   sectors=$(blockdev --getsz "$disk")
   half=$((sectors / 2))
+  local start last size end
   wipefs --all "$disk"
   sgdisk --zap-all "$disk"
-  sgdisk -n "1:2048:$half" -t 1:8309 -c "1:mirror-$name" \
-         -n 2:0:0 -t 2:8309 -c "2:bulk-$name" "$disk"
+  sgdisk -n "1:2048:$half" -t 1:8309 -c "1:mirror-$name" "$disk"
+  start=$(sgdisk -F "$disk" | tail -1)
+  last=$(sgdisk -E "$disk" | tail -1)
+  size=$(( last - start + 1 ))
+  end=$(( start + (size / 8) * 8 - 1 ))
+  sgdisk -n "2:$start:$end" -t 2:8309 -c "2:bulk-$name" "$disk"
 }
 
 partition_disk "$disk_a" a
@@ -46,12 +51,12 @@ done
 
 pvcreate /dev/mapper/luks-mirror-a /dev/mapper/luks-mirror-b
 vgcreate vg-mirror /dev/mapper/luks-mirror-a /dev/mapper/luks-mirror-b
-lvcreate -y --type raid1 -m1 -L 16G -n mirror_meta vg-mirror
+lvcreate -y --type raid1 -m1 -L 15G -n mirror_meta vg-mirror
 lvcreate -y --type raid1 -m1 -l 95%FREE -n mirror vg-mirror
 lvconvert -y --type thin-pool --poolmetadata vg-mirror/mirror_meta vg-mirror/mirror
 
 pvcreate /dev/mapper/luks-bulk-a /dev/mapper/luks-bulk-b
 vgcreate vg-bulk /dev/mapper/luks-bulk-a /dev/mapper/luks-bulk-b
-lvcreate -y --type thin-pool -i 2 -l 95%FREE --poolmetadatasize 16G -n bulk vg-bulk
+lvcreate -y --type thin-pool -i 2 -l 95%FREE --poolmetadatasize 15G -n bulk vg-bulk
 
 lvs -a -o lv_name,vg_name,segtype,lv_size,data_percent
