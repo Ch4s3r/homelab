@@ -16,6 +16,14 @@ spec:
     controllers:
       karakeep:
         replicas: 1
+        statefulset:
+          volumeClaimTemplates:
+            - name: data
+              accessMode: ReadWriteOnce
+              size: 2Gi
+              storageClass: openebs-mirror
+              globalMounts:
+                - path: /data
         containers:
           karakeep:
             image:
@@ -28,6 +36,9 @@ spec:
               # renovate: datasource=docker depName=ghcr.io/karakeep-app/karakeep-chrome
               tag: 158.0.8127.88-r2@sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d
               pullPolicy: IfNotPresent
+    meilisearch:
+      persistence:
+        storageClass: openebs-bulk
     ingress:
       karakeep:
         className: tailscale

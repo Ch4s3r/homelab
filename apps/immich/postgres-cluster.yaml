@@ -7,7 +7,7 @@ spec:
 
   storage:
     size: 10Gi
-    storageClass: local-path
+    storageClass: openebs-mirror
 
   # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
   imageName: ghcr.io/cloudnative-pg/postgresql:16.16-standard-bookworm@sha256:300335ccf1c739d4becd8d2c91d04557686c100a66a33d49c7ce821430a40b93

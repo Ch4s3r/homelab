@@ -4,10 +4,7 @@
     enable = true;
     package = pkgs.k3s_1_36;
     role = "server";
-    extraFlags = [ "--default-local-storage-path=/mnt/data" ];
   };
-
-  systemd.services.k3s.unitConfig.RequiresMountsFor = [ "/mnt/data" ];
 
   boot.kernel.sysctl = {
     "fs.inotify.max_user_instances" = 8192;
