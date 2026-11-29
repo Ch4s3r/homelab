@@ -17,6 +17,9 @@ spec:
       # renovate: datasource=docker depName=ethereum/client-go versioning=semver
       tag: v1.17.10@sha256:5015dcab74ec5c9ef6584ada930ea353264a1c4e72383f256802e3178e10918c
     existingJwtSecret: ethereum-jwt
+    extraEnv:
+      - name: GETH_PORT
+        value: "30303"
     extraArgs:
       - --hoodi
       - --syncmode=snap
