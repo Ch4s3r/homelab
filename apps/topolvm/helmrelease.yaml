@@ -18,6 +18,10 @@ spec:
   values:
     webhook:
       certManager: false
+    controller:
+      replicaCount: 1
+      podDisruptionBudget:
+        enabled: false
     lvmd:
       managed: true
       deviceClasses:
