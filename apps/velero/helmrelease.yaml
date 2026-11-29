@@ -60,7 +60,7 @@ spec:
     schedules:
       daily:
         disabled: false
-        schedule: CRON_TZ=Europe/Vienna 10 22 * * *
+        schedule: CRON_TZ=Europe/Vienna 5 22 * * *
         useOwnerReferencesInBackup: false
         template:
           ttl: 720h

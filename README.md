@@ -83,7 +83,7 @@ Switching to mainnet means `--chain=mainnet` / `--network=mainnet` and a mainnet
 
 `apps/velero/` backs up the cluster with [Velero](https://velero.io) to the Garage S3 server on the Synology NAS (`http://192.168.0.69:3900`, bucket `backups`, prefix `velero-macmini`).
 
-- Schedule `velero-daily`: every day at 22:10 Europe/Vienna, kept for 30 days. The NAS powers itself on at 22:00 and off at 22:30 (DSM power schedule, time zone Amsterdam/Berlin/Vienna so both follow daylight saving time); after the first full backup the daily runs are small Kopia increments.
+- Schedule `velero-daily`: every day at 22:05 Europe/Vienna, kept for 30 days. The NAS powers itself on at 22:00 and off at 22:15 (DSM power schedule, time zone Amsterdam/Berlin/Vienna, so both follow daylight saving time); after the first full backup the daily runs are small Kopia increments.
 - All namespaces except `velero` and `ethereum` (the chain data can be resynced). Secrets are excluded: they live sops-encrypted in Git.
 - Volumes are backed up from CSI snapshots: Velero takes a TopoLVM thin snapshot of every PVC while the app keeps running (crash-consistent), and the data mover uploads it with Kopia, encrypted with the repository password in `apps/velero/repo-credentials.sops.yaml`.
 - Restores create the PVCs right away (`restorePVC.ignoreDelayBinding` in `apps/velero/node-agent-config.yaml`) and map the old `openebs-*` StorageClasses to `topolvm-*` (`apps/velero/change-storage-class.yaml`).
