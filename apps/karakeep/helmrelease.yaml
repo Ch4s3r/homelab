@@ -23,7 +23,7 @@ spec:
             - name: data
               accessMode: ReadWriteOnce
               size: 2Gi
-              storageClass: openebs-mirror
+              storageClass: topolvm-mirror
               globalMounts:
                 - path: /data
         containers:
@@ -40,7 +40,7 @@ spec:
               pullPolicy: IfNotPresent
     meilisearch:
       persistence:
-        storageClass: openebs-mirror
+        storageClass: topolvm-mirror
     ingress:
       karakeep:
         className: tailscale
