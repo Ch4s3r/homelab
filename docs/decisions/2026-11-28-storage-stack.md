@@ -1,0 +1,52 @@
+# Storage stack for the Mac Mini: OpenEBS LVM on LUKS2 instead of Btrfs
+
+- **Date:** 2026-11-28
+- **Status:** accepted, implemented
+
+## Context
+
+The node has two Samsung 870 EVO 4 TB SSDs (USB) for all app data and later the Ethereum chain data. Requirements that came up:
+
+- daily, fast, incremental backups that are consistent while databases run, managed from Kubernetes (Velero), without per-database plugins
+- protection against bit rot with automatic repair
+- choosing per app whether data is mirrored or not (large unimportant data such as chain data or media should not cost mirror space)
+- encryption at rest that unlocks automatically on the Mac Mini
+- no copy-on-write fragmentation for databases and chain data (Postgres, Geth/Reth, Lighthouse)
+
+## Options considered
+
+| Option | Instant snapshots | Bit-rot repair | Backups from Kubernetes | Per-app mirroring | Notes |
+| --- | --- | --- | --- | --- | --- |
+| **A. Btrfs RAID1 + K3s local-path, Btrfs snapshot + Kopia/restic on the host (or as a privileged CronJob)** | yes (Btrfs) | yes (checksums + RAID1) | only folder-level restores, not Velero | no (whole filesystem mirrored) | simplest stack, zstd compression; CoW fragmentation for databases needs nodatacow workarounds |
+| B. Btrfs RAID1 + Velero (Kopia) with pre-backup hooks / `pg_dump` | no (dumps instead) | yes | yes, per app | no | a hook per database app |
+| C. Btrfs CSI drivers (jacksgt, mporrato, klodzack, erikmagkekse) | yes | yes | yes | — | all single-maintainer hobby projects, rejected |
+| D. OpenEBS ZFS LocalPV | yes | yes | yes | yes | OpenZFS is marked broken for the Asahi kernel (7.1.5) in nixpkgs; out-of-tree module on a fast-moving kernel with 16K pages, rejected (same on Fedora) |
+| **E. OpenEBS LVM LocalPV on LUKS2 (chosen)** | yes (LVM thin snapshots, CSI) | yes (LUKS2 integrity + LVM RAID1) | yes, Velero CSI data mover, per app | yes (two pools) | more layers, no compression, fixed PVC sizes |
+
+## Decision
+
+Option E:
+
+```
+EVO 1/2 partition 1 (half): LUKS2 (aes-xts + hmac-sha256 integrity) ─ LVM RAID1 thin pool  ─ StorageClass openebs-mirror (default)
+EVO 1/2 partition 2 (half): LUKS2 (aes-xts, discards)               ─ LVM striped thin pool ─ StorageClass openebs-bulk
+```
+
+- Filesystem on every PVC: **xfs** (no CoW, strong with databases and large files, online growth). ext4 was compared and is equally viable; xfs kept for now.
+- Encryption key: a random key in sops (`nixos/secrets/macmini.sops.yaml`, `luks-key`), written by sops-nix to `/run/secrets/luks-key`; `/etc/crypttab` unlocks all four partitions at boot.
+- K3s local-storage is disabled; OpenEBS LVM LocalPV (Flux) provides both StorageClasses and the VolumeSnapshotClass for Velero.
+
+## Validation
+
+- Loop-device tests on the host: dm-integrity under an LVM RAID1 thin pool detected a 4 MiB corruption on one leg and still returned the correct data; thin snapshots work.
+- LVM does not allow `--raidintegrity` LVs as thin pool data, hence integrity below LVM (LUKS2 integrity) instead.
+- After formatting, a reboot unlocked all four partitions and activated both thin pools without interaction.
+
+## Consequences
+
+- Velero can take instant, consistent snapshots of every PVC (backups themselves are still to be set up, see the daily backups issue).
+- Writes on the mirror pool are slower because of the integrity journal; no compression anywhere.
+- PVC sizes are enforced; xfs needs at least 300 MB per volume.
+- OpenEBS reports volume group free space, not thin pool free space, so CSI storage capacity tracking is disabled; thin pool usage must be monitored to avoid running a pool full.
+- Physical theft of the whole Mac Mini exposes the key file (it lives on the unencrypted internal SSD); the EVOs alone are protected.
+- In hindsight, option A would have met the bit-rot, snapshot and compression requirements with less complexity; E was chosen for Kubernetes-native backups (Velero CSI), per-app mirror/bulk placement and no CoW issues for databases.
