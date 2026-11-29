@@ -8,3 +8,4 @@ resources:
   - helmrepository.yaml
   - helmrelease.yaml
   - change-storage-class.yaml
+  - node-agent-config.yaml

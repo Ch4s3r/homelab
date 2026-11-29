@@ -37,6 +37,9 @@ spec:
       existingSecret: garage-s3-credentials
     snapshotsEnabled: true
     deployNodeAgent: true
+    nodeAgent:
+      extraArgs:
+        - --node-agent-configmap=node-agent-config
     configuration:
       features: EnableCSI
       defaultSnapshotMoveData: true

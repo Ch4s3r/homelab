@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: node-agent-config
+data:
+  node-agent-config.json: |
+    {
+      "restorePVC": {
+        "ignoreDelayBinding": true
+      }
+    }
