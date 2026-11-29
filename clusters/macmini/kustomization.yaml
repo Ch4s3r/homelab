@@ -3,6 +3,8 @@ kind: Kustomization
 resources:
   - openebs-lvm.yaml
   - openebs-lvm-classes.yaml
+  - snapshot-controller.yaml
+  - topolvm.yaml
   - vaultwarden.yaml
   - home-assistant.yaml
   - matter-server.yaml

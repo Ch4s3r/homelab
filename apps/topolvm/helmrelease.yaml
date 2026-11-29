@@ -1,0 +1,55 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: topolvm
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: topolvm
+      version: 17.3.1
+      sourceRef:
+        kind: HelmRepository
+        name: topolvm
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  values:
+    webhook:
+      certManager: false
+    lvmd:
+      managed: true
+      deviceClasses:
+        - name: mirror
+          volume-group: vg-mirror
+          default: true
+          spare-gb: 0
+          type: thin
+          thin-pool:
+            name: vg-mirror_thinpool
+            overprovision-ratio: 5.0
+        - name: bulk
+          volume-group: vg-bulk
+          spare-gb: 0
+          type: thin
+          thin-pool:
+            name: vg-bulk_thinpool
+            overprovision-ratio: 3.0
+    storageClasses:
+      - name: topolvm-mirror
+        storageClass:
+          fsType: xfs
+          isDefaultClass: false
+          volumeBindingMode: WaitForFirstConsumer
+          allowVolumeExpansion: true
+          additionalParameters:
+            topolvm.io/device-class: mirror
+      - name: topolvm-bulk
+        storageClass:
+          fsType: xfs
+          isDefaultClass: false
+          volumeBindingMode: WaitForFirstConsumer
+          allowVolumeExpansion: true
+          additionalParameters:
+            topolvm.io/device-class: bulk
