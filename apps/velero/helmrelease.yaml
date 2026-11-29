@@ -1,0 +1,68 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: velero
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: velero
+      version: 12.2.5
+      sourceRef:
+        kind: HelmRepository
+        name: vmware-tanzu
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  values:
+    image:
+      repository: velero/velero
+      # renovate: datasource=docker depName=velero/velero versioning=semver
+      tag: v1.18.2@sha256:37396519f399536e5f01427d723565ae69294ec3fb5625cf1c87c09eaa9de16b
+    kubectl:
+      image:
+        repository: registry.k8s.io/kubectl
+        # renovate: datasource=docker depName=registry.k8s.io/kubectl versioning=semver
+        tag: v1.36.2@sha256:b0d792e0d8dfb9bb1b922b78b23137e2a34bb6f9667640353a9d2aadd1fd7761
+    initContainers:
+      - name: velero-plugin-for-aws
+        # renovate: datasource=docker depName=velero/velero-plugin-for-aws versioning=semver
+        image: velero/velero-plugin-for-aws:v1.14.4@sha256:c85a7fa803569e3128c33e4f5766f84ab156c8d171c9f1dd2715581d45ce98fa
+        volumeMounts:
+          - mountPath: /target
+            name: plugins
+    credentials:
+      useSecret: true
+      existingSecret: garage-s3-credentials
+    snapshotsEnabled: false
+    deployNodeAgent: true
+    configuration:
+      defaultVolumesToFsBackup: true
+      uploaderType: kopia
+      backupStorageLocation:
+        - name: default
+          provider: aws
+          bucket: backups
+          prefix: velero-macmini
+          default: true
+          validationFrequency: 1h
+          config:
+            region: garage
+            s3ForcePathStyle: "true"
+            s3Url: http://192.168.0.69:3900
+    schedules:
+      daily:
+        disabled: false
+        schedule: CRON_TZ=Europe/Vienna 30 10 * * *
+        useOwnerReferencesInBackup: false
+        template:
+          ttl: 720h
+          defaultVolumesToFsBackup: true
+          includedNamespaces:
+            - "*"
+          excludedNamespaces:
+            - velero
+            - ethereum
+          excludedResources:
+            - secrets

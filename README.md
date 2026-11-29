@@ -66,6 +66,19 @@ Switching to mainnet means `--chain=mainnet` / `--network=mainnet` and a mainnet
 - Disk: a Geth full node needs about 1.2–1.5 TB and Lighthouse about 200–300 GB, growing over time, so plan 1.5–2 TB on fast SSD storage.
 - Memory: plan for about 16 GB for both clients (Geth 8–12Gi, Lighthouse 4–6Gi), more than this node has free next to the other apps.
 
+## Backups (Velero)
+
+`apps/velero/` backs up the cluster with [Velero](https://velero.io) to the Garage S3 server on the Synology NAS (`http://192.168.0.69:3900`, bucket `backups`, prefix `velero-macmini`).
+
+- Schedule `velero-daily`: every day at 10:30 Europe/Vienna, kept for 30 days.
+- All namespaces except `velero` and `ethereum` (the chain data can be resynced). Secrets are excluded: they live sops-encrypted in Git.
+- Volumes are copied file by file with Kopia (`defaultVolumesToFsBackup`), encrypted with the repository password in `apps/velero/repo-credentials.sops.yaml`. CSI snapshot data movement is not used because OpenEBS LVM LocalPV cannot create volumes from snapshots.
+
+```bash
+velero backup create karakeep-test --include-namespaces karakeep --wait
+velero restore create --from-backup karakeep-test --namespace-mappings karakeep:karakeep-restore-test --wait
+```
+
 ## Tailscale ACL — Funnel setup
 
 To allow Tailscale Funnel on an ingress (`tailscale.com/funnel: "true"`), the `funnel` attribute must be granted to the tag used by the Tailscale Kubernetes Operator proxies (`tag:k8s` by default) at https://login.tailscale.com/admin/acls:

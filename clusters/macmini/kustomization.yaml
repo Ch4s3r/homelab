@@ -12,3 +12,4 @@ resources:
   - cloudnative-pg.yaml
   - immich.yaml
   - ethereum.yaml
+  - velero.yaml
