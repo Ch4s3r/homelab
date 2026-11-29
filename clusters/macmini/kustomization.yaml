@@ -9,6 +9,7 @@ resources:
   - karakeep.yaml
   - vaultwarden.yaml
   - home-assistant.yaml
+  - matter-server.yaml
   - tailscale.yaml
   - cloudnative-pg.yaml
   - immich.yaml
