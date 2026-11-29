@@ -8,7 +8,7 @@ spec:
   path: ./apps/home-assistant
   prune: true
   dependsOn:
-    - name: openebs-lvm-classes
+    - name: topolvm
   sourceRef:
     kind: GitRepository
     name: flux-system

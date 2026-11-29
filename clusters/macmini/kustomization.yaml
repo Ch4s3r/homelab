@@ -9,6 +9,7 @@ resources:
   - otbr.yaml
   - karakeep.yaml
   - vaultwarden.yaml
+  - home-assistant.yaml
   - tailscale.yaml
   - cloudnative-pg.yaml
   - immich.yaml
