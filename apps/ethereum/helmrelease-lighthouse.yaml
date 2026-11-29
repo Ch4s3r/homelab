@@ -4,6 +4,12 @@ metadata:
   name: lighthouse
 spec:
   interval: 30m
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
   dependsOn:
     - name: geth
   chart:
