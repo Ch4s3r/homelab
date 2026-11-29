@@ -32,15 +32,17 @@ nix shell nixpkgs#sops --command sops apps/<app>/secret.sops.yaml
 
 `apps/ethereum/` runs an Ethereum node on the [Hoodi](https://github.com/eth-clients/hoodi) testnet with the [ethpandaops Helm charts](https://github.com/ethpandaops/ethereum-helm-charts):
 
+Reth is not used: its official arm64 image is built for 4K memory pages, and jemalloc aborts on the Asahi 16K page kernel ("Unsupported system page size"). Lighthouse's image is built for 64K pages and runs fine.
+
 | Release | Role | Chart | Storage (`openebs-bulk`) | Memory request / limit | CPU request / limit |
 | --- | --- | --- | --- | --- | --- |
-| `reth` | Execution client, full node (`--chain=hoodi --full`) | `reth` | 300Gi | 3Gi / 6Gi | 1 / 4 |
+| `geth` | Execution client, snap sync (`--hoodi --syncmode=snap`) | `geth` | 300Gi | 4Gi / 8Gi | 1 / 4 |
 | `lighthouse` | Consensus client (beacon node, `--network=hoodi`) | `lighthouse` | 150Gi | 2Gi / 4Gi | 0.5 / 3 |
 
-- Lighthouse checkpoint-syncs from `https://checkpoint-sync.hoodi.ethpandaops.io` and talks to Reth's Engine API at `http://reth:8551`.
+- Lighthouse checkpoint-syncs from `https://checkpoint-sync.hoodi.ethpandaops.io` and talks to Geth's Engine API at `http://geth:8551`.
 - Both clients read the shared Engine API JWT from the `ethereum-jwt` Secret (`apps/ethereum/secret.sops.yaml`, key `jwt.hex`) through the charts' `existingJwtSecret` value.
 - The volumes use the `openebs-bulk` StorageClass: not mirrored and not backed up. A lost volume only means a resync.
-- Reth's JSON-RPC (`8545` HTTP, `8546` WS) and Engine API (`8551`) and Lighthouse's beacon API (`5052`) are `ClusterIP` only, for example `http://reth.ethereum.svc:8545` from inside the cluster. There is no ingress.
+- Geth's JSON-RPC (`8545` HTTP and WS) and Engine API (`8551`) and Lighthouse's beacon API (`5052`) are `ClusterIP` only, for example `http://geth.ethereum.svc:8545` from inside the cluster. There is no ingress.
 
 ### Peer-to-peer ports
 
@@ -48,10 +50,10 @@ The charts' `p2pNodePort` option exposes only the P2P ports as a `NodePort` Serv
 
 | Client | Port (TCP + UDP) |
 | --- | --- |
-| Reth | 30303 |
+| Geth | 30303 |
 | Lighthouse | 30304 (QUIC disabled) |
 
-`end0` is a trusted interface in the NixOS firewall, so the ports are open on the LAN. For inbound peers, forward both ports (TCP and UDP) on the router to the Mac Mini. Reth announces its public IP with `--nat=publicip`; Lighthouse learns its public IP from its peers (ENR auto-update), because the node has no Kubernetes `ExternalIP` for the charts to announce. Without the router forwarding both clients still sync, with outbound peers only.
+`end0` is a trusted interface in the NixOS firewall, so the ports are open on the LAN. For inbound peers, forward both ports (TCP and UDP) on the router to the Mac Mini. Geth discovers its public IP via STUN (`--nat=stun`); Lighthouse learns its public IP from its peers (ENR auto-update), because the node has no Kubernetes `ExternalIP` for the charts to announce. Without the router forwarding both clients still sync, with outbound peers only.
 
 ### Deployment
 
@@ -61,8 +63,8 @@ The charts' `p2pNodePort` option exposes only the P2P ports as a `NodePort` Serv
 
 Switching to mainnet means `--chain=mainnet` / `--network=mainnet` and a mainnet checkpoint URL, plus:
 
-- Disk: a Reth full node needs about 1.2–1.5 TB and Lighthouse about 200–300 GB, growing over time, so plan 1.5–2 TB on fast SSD storage.
-- Memory: plan for about 16 GB for both clients (Reth 8–12Gi, Lighthouse 4–6Gi), more than this node has free next to the other apps.
+- Disk: a Geth full node needs about 1.2–1.5 TB and Lighthouse about 200–300 GB, growing over time, so plan 1.5–2 TB on fast SSD storage.
+- Memory: plan for about 16 GB for both clients (Geth 8–12Gi, Lighthouse 4–6Gi), more than this node has free next to the other apps.
 
 ## Tailscale ACL — Funnel setup
 

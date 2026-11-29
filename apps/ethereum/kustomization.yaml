@@ -5,5 +5,5 @@ resources:
   - namespace.yaml
   - secret.sops.yaml
   - helmrepository.yaml
-  - helmrelease-reth.yaml
+  - helmrelease-geth.yaml
   - helmrelease-lighthouse.yaml
