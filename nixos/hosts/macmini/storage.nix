@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   boot.kernelModules = [
     "dm_crypt"
@@ -16,6 +16,11 @@
   '';
 
   services.lvm.boot.thin.enable = true;
+
+  systemd.tmpfiles.rules = [
+    "d /sbin 0755 root root -"
+    "L+ /sbin/lvm - - - - ${config.services.lvm.package}/bin/lvm"
+  ];
 
   environment.systemPackages = with pkgs; [
     cryptsetup
