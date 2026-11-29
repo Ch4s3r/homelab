@@ -21,6 +21,7 @@ The node has two Samsung 870 EVO 4 TB SSDs (USB) for all app data and later the 
 | B. Btrfs RAID1 + Velero (Kopia) with pre-backup hooks / `pg_dump` | no (dumps instead) | yes | yes, per app | no | a hook per database app |
 | C. Btrfs CSI drivers (jacksgt, mporrato, klodzack, erikmagkekse) | yes | yes | yes | — | all single-maintainer hobby projects, rejected |
 | D. OpenEBS ZFS LocalPV | yes | yes | yes | yes | OpenZFS is marked broken for the Asahi kernel (7.1.5) in nixpkgs; out-of-tree module on a fast-moving kernel with 16K pages, rejected (same on Fedora) |
+| F. OpenEBS rawfile-localpv on Btrfs (LUKS2 → Btrfs RAID1 pool + Btrfs bulk pool) | yes (block-level CSI snapshots via Btrfs reflinks, or `freezeFs`) | yes (Btrfs RAID1 checksums repair the image files) | yes, Velero CSI data mover, per app | yes (one storage pool per StorageClass) | fewer layers and zstd compression; PVCs are image files, so databases still fragment them through Btrfs CoW; restores/clones from snapshots need about 3× the volume size free; younger project (v0.15.x, 105 stars, 29 contributors vs. 364/70 for LVM LocalPV). Found after the migration; not adopted to avoid another migration |
 | **E. OpenEBS LVM LocalPV on LUKS2 (chosen)** | yes (LVM thin snapshots, CSI) | yes (LUKS2 integrity + LVM RAID1) | yes, Velero CSI data mover, per app | yes (two pools) | more layers, no compression, fixed PVC sizes |
 
 ## Decision
@@ -49,4 +50,5 @@ EVO 1/2 partition 2 (half): LUKS2 (aes-xts, discards)               ─ LVM stri
 - PVC sizes are enforced; xfs needs at least 300 MB per volume.
 - OpenEBS reports volume group free space, not thin pool free space, so CSI storage capacity tracking is disabled; thin pool usage must be monitored to avoid running a pool full.
 - Physical theft of the whole Mac Mini exposes the key file (it lives on the unencrypted internal SSD); the EVOs alone are protected.
+- In hindsight, option F (rawfile-localpv on Btrfs) would have met all requirements with fewer layers and compression, at the cost of CoW fragmentation inside the volume images and a less mature driver; worth reconsidering if the LVM stack causes problems.
 - In hindsight, option A would have met the bit-rot, snapshot and compression requirements with less complexity; E was chosen for Kubernetes-native backups (Velero CSI), per-app mirror/bulk placement and no CoW issues for databases.
