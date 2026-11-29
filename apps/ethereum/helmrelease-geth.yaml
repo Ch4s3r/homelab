@@ -35,7 +35,7 @@ spec:
           tag: v1.25.4@sha256:af5cea3f2e40138df90660c0c073d8b1506fb76c8602a9f48aceb5f4fb052ddc
     persistence:
       enabled: true
-      storageClassName: openebs-bulk
+      storageClassName: topolvm-bulk
       size: 300Gi
     resources:
       requests:

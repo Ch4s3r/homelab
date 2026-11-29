@@ -34,14 +34,14 @@ nix shell nixpkgs#sops --command sops apps/<app>/secret.sops.yaml
 
 Reth is not used: its official arm64 image is built for 4K memory pages, and jemalloc aborts on the Asahi 16K page kernel ("Unsupported system page size"). Lighthouse's image is built for 64K pages and runs fine.
 
-| Release | Role | Chart | Storage (`openebs-bulk`) | Memory request / limit | CPU request / limit |
+| Release | Role | Chart | Storage (`topolvm-bulk`) | Memory request / limit | CPU request / limit |
 | --- | --- | --- | --- | --- | --- |
 | `geth` | Execution client, snap sync (`--hoodi --syncmode=snap`) | `geth` | 300Gi | 4Gi / 8Gi | 1 / 4 |
 | `lighthouse` | Consensus client (beacon node, `--network=hoodi`) | `lighthouse` | 150Gi | 3Gi / 6Gi | 0.5 / 3 |
 
 - Lighthouse checkpoint-syncs from `https://checkpoint-sync.hoodi.ethpandaops.io` and talks to Geth's Engine API at `http://geth:8551`.
 - Both clients read the shared Engine API JWT from the `ethereum-jwt` Secret (`apps/ethereum/secret.sops.yaml`, key `jwt.hex`) through the charts' `existingJwtSecret` value.
-- The volumes use the `openebs-bulk` StorageClass: not mirrored and not backed up. A lost volume only means a resync.
+- The volumes use the `topolvm-bulk` StorageClass: not mirrored and not backed up. A lost volume only means a resync.
 - Geth's JSON-RPC (`8545` HTTP and WS) and Engine API (`8551`) and Lighthouse's beacon API (`5052`) are `ClusterIP` only, for example `http://geth.ethereum.svc:8545` from inside the cluster. There is no ingress.
 
 ### Peer-to-peer ports
@@ -57,7 +57,7 @@ The charts' `p2pNodePort` option exposes only the P2P ports as a `NodePort` Serv
 
 ### Deployment
 
-`clusters/macmini/ethereum.yaml` deploys the app with Flux once the `openebs-lvm-classes` Kustomization (which provides `openebs-bulk`) is ready.
+`clusters/macmini/ethereum.yaml` deploys the app with Flux once the `openebs-lvm-classes` Kustomization (which provides `topolvm-bulk`) is ready.
 
 ### Mainnet
 
