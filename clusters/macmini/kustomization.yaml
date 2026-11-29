@@ -13,5 +13,4 @@ resources:
   - ethereum.yaml
   - tailscale.yaml
   - cloudnative-pg.yaml
-  - immich.yaml
   - velero.yaml
