@@ -9,6 +9,7 @@ resources:
   - matter-server.yaml
   - otbr.yaml
   - karakeep.yaml
+  - vaultwarden.yaml
   - tailscale.yaml
   - cloudnative-pg.yaml
   - immich.yaml
