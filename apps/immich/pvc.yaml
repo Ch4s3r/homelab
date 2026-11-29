@@ -10,4 +10,4 @@ spec:
   storageClassName: openebs-mirror
   resources:
     requests:
-      storage: 100Gi
+      storage: 500Gi
