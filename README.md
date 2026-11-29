@@ -37,7 +37,7 @@ Reth is not used: its official arm64 image is built for 4K memory pages, and jem
 | Release | Role | Chart | Storage (`openebs-bulk`) | Memory request / limit | CPU request / limit |
 | --- | --- | --- | --- | --- | --- |
 | `geth` | Execution client, snap sync (`--hoodi --syncmode=snap`) | `geth` | 300Gi | 4Gi / 8Gi | 1 / 4 |
-| `lighthouse` | Consensus client (beacon node, `--network=hoodi`) | `lighthouse` | 150Gi | 2Gi / 4Gi | 0.5 / 3 |
+| `lighthouse` | Consensus client (beacon node, `--network=hoodi`) | `lighthouse` | 150Gi | 3Gi / 6Gi | 0.5 / 3 |
 
 - Lighthouse checkpoint-syncs from `https://checkpoint-sync.hoodi.ethpandaops.io` and talks to Geth's Engine API at `http://geth:8551`.
 - Both clients read the shared Engine API JWT from the `ethereum-jwt` Secret (`apps/ethereum/secret.sops.yaml`, key `jwt.hex`) through the charts' `existingJwtSecret` value.
