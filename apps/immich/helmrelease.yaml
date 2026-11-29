@@ -34,7 +34,7 @@ spec:
           enabled: true
           type: persistentVolumeClaim
           size: 1Gi
-          storageClass: openebs-mirror
+          storageClass: topolvm-mirror
           accessMode: ReadWriteOnce
     server:
       enabled: true
@@ -55,5 +55,5 @@ spec:
           enabled: true
           type: persistentVolumeClaim
           size: 10Gi
-          storageClass: openebs-mirror
+          storageClass: topolvm-mirror
           accessMode: ReadWriteOnce

@@ -11,6 +11,7 @@ resources:
   - matter-server.yaml
   - otbr.yaml
   - ethereum.yaml
+  - immich.yaml
   - tailscale.yaml
   - cloudnative-pg.yaml
   - velero.yaml

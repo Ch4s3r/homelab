@@ -9,7 +9,7 @@ spec:
   prune: true
   dependsOn:
     - name: cloudnative-pg
-    - name: openebs-lvm-classes
+    - name: topolvm
   sourceRef:
     kind: GitRepository
     name: flux-system

@@ -2,14 +2,12 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: immich-database
-  annotations:
-    cnpg.io/fencedInstances: '["*"]'
 spec:
   instances: 1
 
   storage:
     size: 10Gi
-    storageClass: openebs-mirror
+    storageClass: topolvm-mirror
 
   # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
   imageName: ghcr.io/cloudnative-pg/postgresql:16.16-standard-bookworm@sha256:300335ccf1c739d4becd8d2c91d04557686c100a66a33d49c7ce821430a40b93
