@@ -3,6 +3,9 @@ kind: Kustomization
 namespace: snapshot-controller
 resources:
   - namespace.yaml
+  - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.7.1/client/config/crd/snapshot.storage.k8s.io_volumesnapshotclasses.yaml
+  - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.7.1/client/config/crd/snapshot.storage.k8s.io_volumesnapshotcontents.yaml
+  - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.7.1/client/config/crd/snapshot.storage.k8s.io_volumesnapshots.yaml
   - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.7.1/client/config/crd/groupsnapshot.storage.k8s.io_volumegroupsnapshotclasses.yaml
   - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.7.1/client/config/crd/groupsnapshot.storage.k8s.io_volumegroupsnapshotcontents.yaml
   - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.7.1/client/config/crd/groupsnapshot.storage.k8s.io_volumegroupsnapshots.yaml

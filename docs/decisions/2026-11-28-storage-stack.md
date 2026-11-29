@@ -58,3 +58,22 @@ EVO 1/2 partition 2 (half): LUKS2 (aes-xts, discards)               ─ LVM stri
 OpenEBS LVM LocalPV has no StorageClass parameter to choose a thin pool. With `thinProvision: "yes"` it always uses the pool `<volgroup>_thinpool` and creates it from the free space of the volume group if it does not exist. The `thinPoolName` parameter was ignored, so OpenEBS created a 10 GiB linear (not RAID1) `vg-mirror_thinpool` and a 186 GiB linear `vg-bulk_thinpool` next to the real pools, and the mirror pool ran full.
 
 Fix: every volume was copied (`dd conv=sparse`) into the real pools with k3s stopped, and the real pools were renamed to `vg-mirror_thinpool` (RAID1) and `vg-bulk_thinpool` (striped). `nixos/scripts/format-data-disks.sh` now creates the pools under these names.
+
+## Update 2026-11-29: TopoLVM replaces OpenEBS LVM LocalPV
+
+OpenEBS LVM LocalPV runs its own lvm2 (2.03.32) inside the node plugin. The host's lvm2 (2.03.41) activates the RAID1 sub-LVs of the thin pool with a `-real` device-mapper UUID suffix that the older lvm2 does not recognise, so OpenEBS could no longer create volumes in the RAID1 pool ("Resource busy"). OpenEBS also cannot create a volume from a snapshot, so the Velero CSI data mover (consistent, online backups) was impossible, and it removes a thin pool once its last volume is deleted.
+
+Keeping OpenEBS and letting only its internal lvm2 manage the volume groups would not have helped:
+
+- NixOS's lvm2 activates the volume groups (including the RAID1 sub-LVs) at every boot, so the version mismatch returns after each reboot unless the host's lvm2 is pinned to the container's version.
+- OpenEBS only creates a linear `<vg>_thinpool` itself; it cannot build the RAID1 or striped pools.
+- OpenEBS cannot create a volume from a snapshot, so Velero's CSI data mover cannot work with it regardless of which lvm2 created the pools, and it deletes a thin pool once its last volume is gone.
+
+[TopoLVM](https://github.com/topolvm/topolvm) replaced it:
+
+- lvmd runs the host's `/sbin/lvm` through `nsenter` (NixOS provides the symlink), so the LVM version always matches the host.
+- Device classes point at the existing pools `vg-mirror_thinpool` (RAID1) and `vg-bulk_thinpool` (striped); StorageClasses `topolvm-mirror` (default) and `topolvm-bulk`, XFS.
+- Thin snapshots and volumes restored from snapshots work, so Velero backs up from CSI snapshots with the data mover.
+- Capacity tracking works (thin pool size × overprovision ratio).
+
+Every app was migrated with a Velero file-system backup, removal from Flux, and a restore with a StorageClass mapping (`openebs-*` → `topolvm-*`). Ethereum got new volumes and resynced. Postgres (Immich) was fenced with `cnpg.io/fencedInstances` during its backup so the copy was consistent.

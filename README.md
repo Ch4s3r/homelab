@@ -28,6 +28,19 @@ Secrets are encrypted with [sops](https://github.com/getsops/sops) + [age](https
 nix shell nixpkgs#sops --command sops apps/<app>/secret.sops.yaml
 ```
 
+## Storage
+
+Volumes are thin LVs in two LVM thin pools on the NVMe disks, provisioned by [TopoLVM](https://github.com/topolvm/topolvm) (`apps/topolvm/`):
+
+| StorageClass | Thin pool | Layout | Use |
+| --- | --- | --- | --- |
+| `topolvm-mirror` (default) | `vg-mirror/vg-mirror_thinpool` | LUKS2 with hmac-sha256 integrity, LVM RAID1 | app data |
+| `topolvm-bulk` | `vg-bulk/vg-bulk_thinpool` | LUKS2, striped | data that can be recreated (Ethereum) |
+
+- Both classes use XFS, grow online (raise the PVC size in Git) and cannot shrink.
+- TopoLVM runs the host's LVM through `nsenter` at `/sbin/lvm` (a NixOS symlink in `nixos/hosts/macmini/storage.nix`), so the LVM version always matches the host.
+- The `topolvm` VolumeSnapshotClass (with `apps/snapshot-controller/`) gives CSI snapshots and volumes restored from snapshots, which Velero uses for backups.
+
 ## Ethereum (Hoodi)
 
 `apps/ethereum/` runs an Ethereum node on the [Hoodi](https://github.com/eth-clients/hoodi) testnet with the [ethpandaops Helm charts](https://github.com/ethpandaops/ethereum-helm-charts):
@@ -57,7 +70,7 @@ The charts' `p2pNodePort` option exposes only the P2P ports as a `NodePort` Serv
 
 ### Deployment
 
-`clusters/macmini/ethereum.yaml` deploys the app with Flux once the `openebs-lvm-classes` Kustomization (which provides `topolvm-bulk`) is ready.
+`clusters/macmini/ethereum.yaml` deploys the app with Flux once the `topolvm` Kustomization (which provides `topolvm-bulk`) is ready.
 
 ### Mainnet
 
@@ -72,11 +85,12 @@ Switching to mainnet means `--chain=mainnet` / `--network=mainnet` and a mainnet
 
 - Schedule `velero-daily`: every day at 10:30 Europe/Vienna, kept for 30 days.
 - All namespaces except `velero` and `ethereum` (the chain data can be resynced). Secrets are excluded: they live sops-encrypted in Git.
-- Volumes are copied file by file with Kopia (`defaultVolumesToFsBackup`), encrypted with the repository password in `apps/velero/repo-credentials.sops.yaml`. CSI snapshot data movement is not used because OpenEBS LVM LocalPV cannot create volumes from snapshots.
+- Volumes are backed up from CSI snapshots: Velero takes a TopoLVM thin snapshot of every PVC while the app keeps running (crash-consistent), and the data mover uploads it with Kopia, encrypted with the repository password in `apps/velero/repo-credentials.sops.yaml`.
+- Restores create the PVCs right away (`restorePVC.ignoreDelayBinding` in `apps/velero/node-agent-config.yaml`) and map the old `openebs-*` StorageClasses to `topolvm-*` (`apps/velero/change-storage-class.yaml`).
 
 ```bash
-velero backup create karakeep-test --include-namespaces karakeep --wait
-velero restore create --from-backup karakeep-test --namespace-mappings karakeep:karakeep-restore-test --wait
+velero backup create karakeep-test --include-namespaces karakeep --snapshot-move-data
+velero restore create --from-backup karakeep-test --namespace-mappings karakeep:karakeep-restore-test
 ```
 
 ## Tailscale ACL — Funnel setup
