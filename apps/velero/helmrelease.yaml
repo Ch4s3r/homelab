@@ -35,11 +35,14 @@ spec:
     credentials:
       useSecret: true
       existingSecret: garage-s3-credentials
-    snapshotsEnabled: false
+    snapshotsEnabled: true
     deployNodeAgent: true
     configuration:
-      defaultVolumesToFsBackup: true
+      features: EnableCSI
+      defaultSnapshotMoveData: true
+      defaultVolumesToFsBackup: false
       uploaderType: kopia
+      volumeSnapshotLocation: []
       backupStorageLocation:
         - name: default
           provider: aws
@@ -58,7 +61,8 @@ spec:
         useOwnerReferencesInBackup: false
         template:
           ttl: 720h
-          defaultVolumesToFsBackup: true
+          snapshotMoveData: true
+          defaultVolumesToFsBackup: false
           includedNamespaces:
             - "*"
           excludedNamespaces:

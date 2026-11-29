@@ -7,3 +7,4 @@ resources:
   - repo-credentials.sops.yaml
   - helmrepository.yaml
   - helmrelease.yaml
+  - change-storage-class.yaml
