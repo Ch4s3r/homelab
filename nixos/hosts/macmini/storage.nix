@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 {
   boot.kernelModules = [
     "dm_crypt"
@@ -19,7 +19,7 @@
 
   systemd.tmpfiles.rules = [
     "d /sbin 0755 root root -"
-    "L+ /sbin/lvm - - - - ${config.services.lvm.package}/bin/lvm"
+    "L+ /sbin/lvm - - - - ${lib.getBin config.services.lvm.package}/bin/lvm"
   ];
 
   environment.systemPackages = with pkgs; [
