@@ -12,7 +12,7 @@ spec:
         kind: HelmRepository
         name: ethpandaops
   values:
-    replicas: 0
+    replicas: 1
     image:
       repository: ethereum/client-go
       # renovate: datasource=docker depName=ethereum/client-go versioning=semver
