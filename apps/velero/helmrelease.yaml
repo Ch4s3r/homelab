@@ -24,7 +24,7 @@ spec:
       image:
         repository: registry.k8s.io/kubectl
         # renovate: datasource=docker depName=registry.k8s.io/kubectl versioning=semver
-        tag: v1.36.2@sha256:b0d792e0d8dfb9bb1b922b78b23137e2a34bb6f9667640353a9d2aadd1fd7761
+        tag: v1.37.3@sha256:82f06779a0dcd86225ffdb96c005418b9716093a39907a5ecf686d7a22e6b788
     initContainers:
       - name: velero-plugin-for-aws
         # renovate: datasource=docker depName=velero/velero-plugin-for-aws versioning=semver
