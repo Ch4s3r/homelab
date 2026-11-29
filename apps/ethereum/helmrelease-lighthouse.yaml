@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: ethpandaops
   values:
-    replicas: 0
+    replicas: 1
     image:
       repository: sigp/lighthouse
       # renovate: datasource=docker depName=sigp/lighthouse versioning=semver
