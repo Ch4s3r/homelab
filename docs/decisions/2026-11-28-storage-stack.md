@@ -52,3 +52,9 @@ EVO 1/2 partition 2 (half): LUKS2 (aes-xts, discards)               ─ LVM stri
 - Physical theft of the whole Mac Mini exposes the key file (it lives on the unencrypted internal SSD); the EVOs alone are protected.
 - In hindsight, option F (rawfile-localpv on Btrfs) would have met all requirements with fewer layers and compression, at the cost of CoW fragmentation inside the volume images and a less mature driver; worth reconsidering if the LVM stack causes problems.
 - In hindsight, option A would have met the bit-rot, snapshot and compression requirements with less complexity; E was chosen for Kubernetes-native backups (Velero CSI), per-app mirror/bulk placement and no CoW issues for databases.
+
+## Update 2026-11-29: thin pool naming
+
+OpenEBS LVM LocalPV has no StorageClass parameter to choose a thin pool. With `thinProvision: "yes"` it always uses the pool `<volgroup>_thinpool` and creates it from the free space of the volume group if it does not exist. The `thinPoolName` parameter was ignored, so OpenEBS created a 10 GiB linear (not RAID1) `vg-mirror_thinpool` and a 186 GiB linear `vg-bulk_thinpool` next to the real pools, and the mirror pool ran full.
+
+Fix: every volume was copied (`dd conv=sparse`) into the real pools with k3s stopped, and the real pools were renamed to `vg-mirror_thinpool` (RAID1) and `vg-bulk_thinpool` (striped). `nixos/scripts/format-data-disks.sh` now creates the pools under these names.

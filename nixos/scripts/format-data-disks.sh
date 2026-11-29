@@ -51,12 +51,12 @@ done
 
 pvcreate /dev/mapper/luks-mirror-a /dev/mapper/luks-mirror-b
 vgcreate vg-mirror /dev/mapper/luks-mirror-a /dev/mapper/luks-mirror-b
-lvcreate -y --type raid1 -m1 -L 15G -n mirror_meta vg-mirror
-lvcreate -y --type raid1 -m1 -l 95%FREE -n mirror vg-mirror
-lvconvert -y --type thin-pool --poolmetadata vg-mirror/mirror_meta vg-mirror/mirror
+lvcreate -y --type raid1 -m1 -L 15G -n vg-mirror_thinpool_meta vg-mirror
+lvcreate -y --type raid1 -m1 -l 95%FREE -n vg-mirror_thinpool vg-mirror
+lvconvert -y --type thin-pool --poolmetadata vg-mirror/vg-mirror_thinpool_meta vg-mirror/vg-mirror_thinpool
 
 pvcreate /dev/mapper/luks-bulk-a /dev/mapper/luks-bulk-b
 vgcreate vg-bulk /dev/mapper/luks-bulk-a /dev/mapper/luks-bulk-b
-lvcreate -y --type thin-pool -i 2 -l 95%FREE --poolmetadatasize 15G -n bulk vg-bulk
+lvcreate -y --type thin-pool -i 2 -l 95%FREE --poolmetadatasize 15G -n vg-bulk_thinpool vg-bulk
 
 lvs -a -o lv_name,vg_name,segtype,lv_size,data_percent
