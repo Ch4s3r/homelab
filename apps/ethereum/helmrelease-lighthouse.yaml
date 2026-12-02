@@ -76,7 +76,7 @@ spec:
         memory: 3Gi
       limits:
         cpu: "3"
-        memory: 6Gi
+        memory: 8Gi
     initChownData:
       image:
         repository: busybox
