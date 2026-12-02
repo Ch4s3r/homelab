@@ -52,7 +52,7 @@ spec:
           bucket: backups
           prefix: velero-macmini
           default: true
-          validationFrequency: 1h
+          validationFrequency: 5m
           config:
             region: garage
             s3ForcePathStyle: "true"
@@ -60,7 +60,7 @@ spec:
     schedules:
       daily:
         disabled: false
-        schedule: CRON_TZ=Europe/Vienna 5 22 * * *
+        schedule: CRON_TZ=Europe/Vienna 7 22 * * *
         useOwnerReferencesInBackup: false
         template:
           ttl: 720h
