@@ -20,6 +20,8 @@ spec:
       certManager: false
     controller:
       replicaCount: 1
+      updateStrategy:
+        type: Recreate
       podDisruptionBudget:
         enabled: false
     lvmd:
