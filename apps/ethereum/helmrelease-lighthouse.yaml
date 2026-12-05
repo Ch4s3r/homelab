@@ -34,7 +34,6 @@ spec:
       - --network=hoodi
       - --execution-endpoint=http://geth:8551
       - --disable-quic
-      - --target-peers=80
     defaultBeaconCommandTemplate: |
       - sh
       - -ac
