@@ -1,0 +1,32 @@
+automation:
+  - id: "1793532355714"
+    alias: Motion Light
+    description: >-
+      Turn on the light on motion only when it is dark: sun below horizon or
+      illuminance under 50 lx. Turns off 120 s after motion clears.
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.myggspray_wrlss_mtn_sensor_occupancy
+        to: "on"
+    conditions:
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: sun.sun
+            state: below_horizon
+          - condition: numeric_state
+            entity_id: sensor.myggspray_wrlss_mtn_sensor_illuminance
+            below: 50
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.shelly1pmg4_e4b063723954
+      - wait_for_trigger:
+          - trigger: state
+            entity_id: binary_sensor.myggspray_wrlss_mtn_sensor_occupancy
+            to: "off"
+            for: "00:02:00"
+      - action: light.turn_off
+        target:
+          entity_id: light.shelly1pmg4_e4b063723954
+    mode: restart

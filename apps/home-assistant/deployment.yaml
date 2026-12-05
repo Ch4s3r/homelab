@@ -33,21 +33,12 @@ spec:
           touch /config/scripts.yaml  
           touch /config/scenes.yaml
           
-          # Always ensure HTTP configuration is present
-          if [ ! -f /config/configuration.yaml ]; then
-            echo "Creating new configuration.yaml..."
-            cp /tmp/config/configuration.yaml /config/configuration.yaml
-            chown 1000:1000 /config/configuration.yaml
-          fi
-          # Remove deprecated http: block if present from an old configuration.yaml.
-          # HTTP proxy trust is now configured via the HA UI (Settings > System > Network).
-          awk '/^http:/{skip=1; next} skip && /^[ \t]/{next} {skip=0; print}' /config/configuration.yaml > /config/configuration.yaml.tmp
-          mv /config/configuration.yaml.tmp /config/configuration.yaml
-          
-          grep -q '^homeassistant:' /config/configuration.yaml || printf '\nhomeassistant:\n  packages: !include_dir_named packages\n' >> /config/configuration.yaml
+          cp /tmp/config/configuration.yaml /config/configuration.yaml
           rm -rf /config/packages
           mkdir -p /config/packages
-          cp /tmp/config/shelly_button_mode.yaml /config/packages/shelly_button_mode.yaml
+          for package in /tmp/config/*.yaml; do
+            [ "$(basename "$package")" = configuration.yaml ] || cp "$package" /config/packages/
+          done
           mkdir -p /config/www/floorplans
           cp /tmp/floorplans/*.webp /config/www/floorplans/
 

@@ -1,0 +1,12 @@
+automation:
+  - id: "1781734326583"
+    alias: Roborock Clean
+    triggers:
+      - trigger: time
+        at: "08:00:00"
+        weekday: [mon, tue, wed, thu, fri]
+    actions:
+      - action: vacuum.start
+        target:
+          entity_id: vacuum.s7
+    mode: single

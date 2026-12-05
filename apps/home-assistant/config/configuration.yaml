@@ -1,0 +1,10 @@
+# Managed in Git (apps/home-assistant/config/); copied into /config on every pod start.
+default_config:
+
+# UI-created automations, scripts and scenes (move them to packages/ to manage them in Git)
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+homeassistant:
+  packages: !include_dir_named packages

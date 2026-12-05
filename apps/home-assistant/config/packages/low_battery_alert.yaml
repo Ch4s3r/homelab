@@ -1,0 +1,30 @@
+automation:
+  - id: low_battery_alert
+    alias: Low battery alert
+    description: >-
+      Notify all phones when any battery sensor drops below 20%. Detects all
+      battery sensors automatically; phones and the solar battery are excluded.
+    triggers:
+      - trigger: event
+        event_type: state_changed
+    conditions:
+      - condition: template
+        value_template: >-
+          {% set new = trigger.event.data.new_state %}
+          {% set old = trigger.event.data.old_state %}
+          {% set excluded = ['sensor.batteries_state_of_capacity', 'sensor.sem_battery_soc'] %}
+          {{ new is not none and new.domain == 'sensor'
+             and new.attributes.get('device_class') == 'battery'
+             and new.attributes.get('unit_of_measurement') == '%'
+             and new.entity_id not in excluded
+             and not ('pixel_8_pro' in new.entity_id or 'verena_samsung' in new.entity_id)
+             and new.state | is_number and (new.state | float) < 20
+             and ((old.state if old is not none else '100') | float(100)) >= 20 }}
+    actions:
+      - action: notify.send_message
+        target:
+          entity_id: "{{ integration_entities('mobile_app') | select('match', 'notify\\.') | list }}"
+        data:
+          title: Low battery
+          message: "{{ trigger.event.data.new_state.name }} is at {{ trigger.event.data.new_state.state }}%"
+    mode: queued

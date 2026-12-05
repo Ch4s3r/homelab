@@ -5,12 +5,19 @@ namespace: home-assistant
 
 resources:
 - namespace.yaml
-- configmap.yaml
 - deployment.yaml
 - service.yaml
 - pvc.yaml
 - ingress.yaml
 configMapGenerator:
+- name: home-assistant-config
+  files:
+  - config/configuration.yaml
+  - config/packages/shelly_button_mode.yaml
+  - config/packages/roborock.yaml
+  - config/packages/motion_light.yaml
+  - config/packages/low_battery_alert.yaml
+  - config/packages/shutters.yaml
 - name: home-assistant-floorplans
   files:
   - floorplans/ground-floor.webp
