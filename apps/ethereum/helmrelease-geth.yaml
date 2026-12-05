@@ -31,6 +31,8 @@ spec:
       - --hoodi
       - --syncmode=snap
       - --nat=stun
+      - --maxpeers=25
+      - --maxpendpeers=10
     p2pNodePort:
       enabled: true
       port: 30303
